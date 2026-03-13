@@ -1,0 +1,50 @@
+@page "/login"
+@using Invoice.UI.Services
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+
+<h3>Login</h3>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="card p-4 mt-4" style="max-width: 400px; margin: auto;">
+    <EditForm Model="loginModel" OnValidSubmit="HandleLogin">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group mb-3">
+            <label for="username">Username</label>
+            <InputText id="username" class="form-control" @bind-Value="loginModel.Username" />
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="password">Password</label>
+            <InputText type="password" id="password" class="form-control" @bind-Value="loginModel.Password" />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Login</button>
+    </EditForm>
+</div>
+
+@code {
+    private LoginRequest loginModel = new LoginRequest();
+    private string error = string.Empty;
+
+    private async Task HandleLogin()
+    {
+        error = string.Empty;
+        var result = await AuthService.LoginAsync(loginModel);
+
+        if (result.Success)
+        {
+            NavigationManager.NavigateTo("/");
+        }
+        else
+        {
+            error = result.Message;
+        }
+    }
+}
